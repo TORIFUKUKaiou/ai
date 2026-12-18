@@ -345,14 +345,14 @@ describe('ToukonPopupController', () => {
     mockChrome.runtime.lastError = null;
 
     mockElements = createMockElements();
-    // @ts-expect-error - assign mocked document
-    global.document = mockElements.mockDocument;
+    vi.stubGlobal('document', mockElements.mockDocument);
 
     popupController = new ToukonPopupController();
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe('initialization', () => {

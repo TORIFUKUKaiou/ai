@@ -39,6 +39,7 @@ describe('Error Handling', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   describe('Custom Error Classes', () => {
@@ -102,10 +103,8 @@ describe('Error Handling', () => {
         },
       };
 
-      // @ts-expect-error - assign mocked document
-      global.document = mockDocument;
-      // @ts-expect-error - assign mocked window
-      global.window = mockWindow;
+      vi.stubGlobal('document', mockDocument);
+      vi.stubGlobal('window', mockWindow);
       // @ts-expect-error - assign mocked Node constants
       global.Node = {
         TEXT_NODE: 3,
@@ -287,7 +286,7 @@ describe('Error Handling', () => {
       });
     });
 
-    it('should handle message timeout errors', () => {
+    it('should handle message timeout errors', async () => {
       // Test timeout handling logic
       const timeoutPromise = new Promise((_resolve, reject) => {
         setTimeout(() => {
@@ -298,7 +297,7 @@ describe('Error Handling', () => {
         // Don't call resolve to simulate timeout
       });
 
-      expect(timeoutPromise).rejects.toThrow(MessagePassingError);
+      await expect(timeoutPromise).rejects.toThrow(MessagePassingError);
     });
 
     it('should handle Chrome runtime errors', () => {
@@ -380,7 +379,7 @@ describe('Error Handling', () => {
         textContent: '',
       };
 
-      global.document = {
+      vi.stubGlobal('document', {
         getElementById: vi.fn((id) => {
           if (id === 'inject-toukon') return mockButton;
           if (id === 'status') return mockStatusElement;
@@ -389,12 +388,11 @@ describe('Error Handling', () => {
         querySelector: vi.fn(() => mockStatusText),
         addEventListener: vi.fn(),
         body: mockStatusText,
-      } as any;
+      });
 
-      // @ts-expect-error - assign mocked window
-      global.window = {
+      vi.stubGlobal('window', {
         addEventListener: vi.fn(),
-      };
+      });
     });
 
     it('should handle initialization errors gracefully', () => {
